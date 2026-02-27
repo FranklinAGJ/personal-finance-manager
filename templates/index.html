@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Finance Manager{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Financial Dashboard</h2>
+    
+    <div class="summary-cards">
+        <div class="card income-card">
+            <h3>Total Income</h3>
+            <p class="amount">₹{{ "%.2f"|format(total_income) }}</p>
+        </div>
+        
+        <div class="card expense-card">
+            <h3>Total Expenses</h3>
+            <p class="amount">₹{{ "%.2f"|format(total_expenses) }}</p>
+        </div>
+        
+        <div class="card balance-card {% if balance >= 0 %}positive{% else %}negative{% endif %}">
+            <h3>Balance</h3>
+            <p class="amount">₹{{ "%.2f"|format(balance) }}</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="chart-container">
+            <h3>Expense Distribution</h3>
+            {% if expense_summary %}
+            <canvas id="expenseChart"></canvas>
+            {% else %}
+            <p class="no-data">No expense data available</p>
+            {% endif %}
+        </div>
+
+        <div class="recent-transactions">
+            <h3>Recent Transactions</h3>
+            {% if transactions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr class="{{ t.type }}">
+                        <td>{{ t.type|upper }}</td>
+                        <td>₹{{ "%.2f"|format(t.amount) }}</td>
+                        <td>{{ t.category }}</td>
+                        <td>{{ t.description }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('transactions') }}" class="btn btn-secondary">View All</a>
+            {% else %}
+            <p class="no-data">No transactions yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if expense_summary %}
+<script>
+    const ctx = document.getElementById('expenseChart').getContext('2d');
+    const expenseData = {{ expense_summary|tojson }};
+    
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(expenseData),
+            datasets: [{
+                data: Object.values(expenseData),
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

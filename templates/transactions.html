@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}All Transactions{% endblock %}
+
+{% block content %}
+<div class="transactions-page">
+    <h2>All Transactions</h2>
+    
+    <div class="search-bar">
+        <form action="{{ url_for('search') }}" method="get">
+            <input type="text" name="keyword" placeholder="Search transactions..." required>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    {% if transactions %}
+    <table class="transactions-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in transactions %}
+            <tr class="{{ t.type }}">
+                <td>{{ t.id }}</td>
+                <td><span class="badge {{ t.type }}">{{ t.type|upper }}</span></td>
+                <td>₹{{ "%.2f"|format(t.amount) }}</td>
+                <td>{{ t.category }}</td>
+                <td>{{ t.description }}</td>
+                <td>{{ t.date }}</td>
+                <td>
+                    <form action="{{ url_for('delete_transaction', trans_id=t.id) }}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-delete" onclick="return confirm('Delete this transaction?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="no-data">No transactions found</p>
+    {% endif %}
+</div>
+{% endblock %}

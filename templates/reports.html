@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Reports{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+    <h2>Monthly Financial Report</h2>
+    
+    <form method="get" class="report-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="year">Year</label>
+                <input type="number" id="year" name="year" value="{{ year }}" min="2020" max="2030" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="month">Month</label>
+                <select id="month" name="month" required>
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Generate Report</button>
+        </div>
+    </form>
+
+    <div class="report-summary">
+        <h3>Report for {{ report.month }}</h3>
+        
+        <div class="summary-cards">
+            <div class="card income-card">
+                <h4>Total Income</h4>
+                <p class="amount">₹{{ "%.2f"|format(report.total_income) }}</p>
+            </div>
+            
+            <div class="card expense-card">
+                <h4>Total Expenses</h4>
+                <p class="amount">₹{{ "%.2f"|format(report.total_expenses) }}</p>
+            </div>
+            
+            <div class="card balance-card {% if report.balance >= 0 %}positive{% else %}negative{% endif %}">
+                <h4>Balance</h4>
+                <p class="amount">₹{{ "%.2f"|format(report.balance) }}</p>
+            </div>
+            
+            <div class="card">
+                <h4>Transactions</h4>
+                <p class="amount">{{ report.transaction_count }}</p>
+            </div>
+        </div>
+
+        {% if report.expense_by_category %}
+        <div class="expense-breakdown">
+            <h4>Expenses by Category</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat, amount in report.expense_by_category.items() %}
+                    <tr>
+                        <td>{{ cat }}</td>
+                        <td>₹{{ "%.2f"|format(amount) }}</td>
+                        <td>{{ "%.1f"|format((amount / report.total_expenses * 100) if report.total_expenses > 0 else 0) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

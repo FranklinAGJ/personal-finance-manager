@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <h2>Search Transactions</h2>
+    
+    <div class="search-bar">
+        <form action="{{ url_for('search') }}" method="get">
+            <input type="text" name="keyword" placeholder="Search transactions..." value="{{ keyword }}" required>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    {% if keyword %}
+        {% if results %}
+        <p class="search-info">Found {{ results|length }} transaction(s) for "{{ keyword }}"</p>
+        
+        <table class="transactions-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in results %}
+                <tr class="{{ t.type }}">
+                    <td>{{ t.id }}</td>
+                    <td><span class="badge {{ t.type }}">{{ t.type|upper }}</span></td>
+                    <td>₹{{ "%.2f"|format(t.amount) }}</td>
+                    <td>{{ t.category }}</td>
+                    <td>{{ t.description }}</td>
+                    <td>{{ t.date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-data">No transactions found matching "{{ keyword }}"</p>
+        {% endif %}
+    {% else %}
+    <p class="no-data">Enter a keyword to search</p>
+    {% endif %}
+</div>
+{% endblock %}
